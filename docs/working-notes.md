@@ -46,6 +46,8 @@ Run these before handing off structural changes:
 npm run lint
 npm run format:check
 npm run build
+npm test
+npm run test:e2e
 ```
 
 Browser checks:
@@ -53,6 +55,7 @@ Browser checks:
 - All 11 scenes render in order.
 - No starter Vite content appears.
 - No horizontal overflow at desktop or mobile width.
+- No scene clips its content at 1440x900, 1280x720, or phone width (scenes grow instead).
 - Reduced-motion mode still shows all content.
 - Data scenes 01, 02, 04, 05, 06, 07, and 09 remain visually populated.
 
@@ -81,5 +84,7 @@ Scroll troubleshooting checklist:
 - Confirm only the current scene owns an active entry overlay, and scrolling away pauses progress instead of dismissing the cue or trapping the page.
 - Confirm Scene 07 is using native pinned ScrollTrigger scrub rather than forced internal jumps.
 - Confirm reduced-motion mode has not intentionally bypassed snap-related behavior.
+- Confirm nothing sets CSS `scroll-behavior: smooth`; ScrollTrigger refreshes must restore scroll instantly.
+- Confirm content that changes size after a scene is reached does not move later scenes (stacked chats reserve their rows).
 
 Legacy helper files should not be kept indefinitely. If a chart or UI helper has no imports and no near-term owner, remove it and keep the guide/docs aligned with the remaining public helpers.

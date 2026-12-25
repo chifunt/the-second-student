@@ -73,6 +73,7 @@ Focused helpers live beside it:
 - `storyInteractions.ts`: about drawer, ladder details, paywall buttons.
 - `runtimeEffects.ts`: timers and cancelable loops.
 - `motionPreference.ts`: reduced-motion and query override logic.
+- `stackedLayout.ts`: the `max-width: 900px` stacked-layout query shared with `responsive.scss`.
 
 `sceneTransitions.ts` is a compatibility barrel that re-exports the scene timeline functions. Keep scene imports stable there, but add new implementation code to the focused modules above.
 
@@ -82,7 +83,11 @@ Entry overlays start from settled scene alignment, usually via `second-student:n
 
 Scenes with both entry overlays and data focus use a prearmed data-focus state behind the entry slate. The entry overlay remains visually primary, but the data-focus wash is already prepared underneath it; `playDataFocus()` then releases that state instead of introducing a second overlay after the entry slate.
 
-Scene 07 is intentionally special: native scroll drives its pinned ScrollTrigger scrub range. Its split completion helper belongs in `navigation/splitStops.ts`, while visual choreography remains in `splitFinalScenes.ts`.
+Scenes are at least one screen tall and grow when their content needs more room, so nothing is clipped on short or narrow screens. Navigation treats a reader anywhere inside a taller scene as settled, and its resting positions include that scene's bottom edge. Do not set `scroll-behavior: smooth` in CSS: `ScrollTrigger.refresh()` measures by scrolling to the top and back, and CSS smooth scrolling animates those jumps. Request smooth scrolling per call instead.
+
+On the stacked layout (`max-width: 900px`), snapping is `proximity`. Entry slates cover only the first screen. The data-focus hold is skipped because its chart is usually below the fold. Progressive chats reserve each message's space so later scenes do not move.
+
+Scene 07 is intentionally special: native scroll drives its pinned ScrollTrigger scrub range. On the stacked layout it is not pinned; the same sequence scrubs while the reader scrolls through the stacked scene (`gsap.matchMedia` switches between the two). Its split completion helper belongs in `navigation/splitStops.ts`, while visual choreography remains in `splitFinalScenes.ts`.
 
 ## Styling Organization
 

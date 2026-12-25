@@ -34,3 +34,15 @@ button:focus-visible {
     visibility: visible !important;
   }
 }
+
+// Reduced motion (OS setting or `?motion=off`): story beats that choreography
+// would reveal must be present from the start, including the final continue
+// button that leads to the ending.
+html.reduced-motion {
+  .s2-overlay .callout,
+  .s10 .continue-slot {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+}

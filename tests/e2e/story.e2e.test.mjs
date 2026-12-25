@@ -200,6 +200,23 @@ for (const kind of ["desktop", "laptop", "phone"]) {
       await page.close();
     });
 
+    test("reduced motion keeps story beats and the ending reachable", async () => {
+      const { page } = await openStory(context, "?motion=off");
+      const opacity = (selector) =>
+        page.$eval(selector, (el) => Number(getComputedStyle(el).opacity));
+      assert.equal(await opacity("#panic-button-scene .s2-overlay .callout"), 1);
+      assert.equal(await opacity("#final-paywall-scene .continue-slot"), 1);
+      await jumpTo(page, "final-paywall-scene");
+      await page.locator("#final-paywall-scene .continue-btn").click();
+      await page.waitForTimeout(2400);
+      const classes = await page.$eval("#final-paywall-scene", (scene) => [
+        ...scene.classList,
+      ]);
+      assert.ok(classes.includes("gated"), "paywall shown");
+      assert.ok(classes.includes("final-second-line-visible"), "final question shown");
+      await page.close();
+    });
+
     if (kind === "desktop") {
       test("progress dots navigate and mark the current scene", async () => {
         const { page } = await openStory(context);

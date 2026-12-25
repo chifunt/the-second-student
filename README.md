@@ -24,9 +24,15 @@ npm run dev
 npm run lint
 npm run format:check
 npm run build
+npm test
+npm run test:e2e
 ```
 
 Use `npm run format` for a project-wide Prettier write.
+
+`npm test` checks the survey data for internal consistency. When the weighted workbook is available (its usual path in `claude-design_the-second-student/uploads/`, or `HEPI_WORKBOOK=/path/to/workbook.xlsx`), it also checks every displayed figure against the workbook's Total column.
+
+`npm run test:e2e` builds the app and drives the production build in Google Chrome (1440x900 and 1280x720) and Playwright WebKit (iPhone 13). Install WebKit once with `npx playwright-core install webkit`.
 
 ## Deployment
 

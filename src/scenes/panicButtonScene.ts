@@ -80,7 +80,7 @@ export const panicButtonScene = createVisualScene({
           })}
         </aside>
       </div>
-      <div class="s2-overlay" aria-hidden="true">
+      <div class="s2-overlay">
         <div class="callout">
           <h3>Copy first. Understand later.</h3>
           <p>The email becomes raw material for reassurance before the student has decided what it means.</p>
