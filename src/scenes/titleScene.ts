@@ -86,7 +86,7 @@ export const titleScene = createVisualScene({
           <div class="s0-stat-num"><span class="big" data-countup data-target="${stats.adoption.aiUse}" data-delay="300" data-duration="1400">${stats.adoption.aiUse}</span><span class="pct">%</span></div>
           <div class="s0-stat-label">use AI in at least one way</div>
           <div class="s0-density" data-fill="${stats.adoption.aiUse}"></div>
-          <div class="s0-stat-marker"><span class="lit-label">${stats.adoption.aiUse} of 100</span><span class="of">n=1,054</span></div>
+          <div class="s0-stat-marker"><span class="lit-label">${stats.adoption.aiUse} of 100</span><span class="of">n=${surveySource.respondents.toLocaleString("en-GB")}</span></div>
         </div>
       </div>
       <p class="dataset-note">Based on the HEPI / Kortext <span class="mono">${surveySource.title}</span><br />${surveySource.sample} - Savanta, ${surveySource.fieldwork}</p>

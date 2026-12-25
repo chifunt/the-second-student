@@ -1,14 +1,17 @@
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { SceneConfig } from "../../scenes/sceneTypes";
 import { trackCleanup } from "../runtimeEffects";
-import { getElementTop } from "../scrollLock";
+import { getElementTop, getScrollTop } from "../scrollLock";
 import { ENTRY_OVERLAY_DISMISSED_EVENT, NAVIGATION_EVENT } from "./events";
 import type { NavigationDirection, NavigationRequest } from "./events";
 import {
   dispatchNavigationSettled,
   findClosestSceneIndex,
   getSceneStops,
+  getStopRestingPositions,
   getTrackingElement,
+  isPinnedScene,
+  isReadingInsideTallScene,
   scrollImmediatelyToStop,
   updateSceneHash,
 } from "./sceneStops";
@@ -29,7 +32,7 @@ export function requestStoryNavigation(request: NavigationRequest): void {
 
 function getSettledStop(stops: readonly SceneStop[]): SceneStop | undefined {
   return stops.find((stop) => {
-    if (stop.element.classList.contains("s7")) {
+    if (stop.element.classList.contains("s7") && isPinnedScene(stop.element)) {
       const sceneRect = stop.element.getBoundingClientRect();
       const trackingRect = getTrackingElement(stop.element).getBoundingClientRect();
 
@@ -41,11 +44,13 @@ function getSettledStop(stops: readonly SceneStop[]): SceneStop | undefined {
 
     const rect = getTrackingElement(stop.element).getBoundingClientRect();
 
-    return Math.abs(rect.top) <= SETTLE_TOLERANCE_PX;
+    return (
+      Math.abs(rect.top) <= SETTLE_TOLERANCE_PX || isReadingInsideTallScene(stop.element)
+    );
   });
 }
 
-function scrollToStop(stop: SceneStop, reduceMotion: boolean): void {
+function scrollToStop(stop: SceneStop, reduceMotion: boolean, top?: number): void {
   if (reduceMotion) {
     scrollImmediatelyToStop(stop);
     return;
@@ -53,20 +58,8 @@ function scrollToStop(stop: SceneStop, reduceMotion: boolean): void {
 
   window.scrollTo({
     behavior: "smooth",
-    top: getElementTop(stop.element),
+    top: top ?? getElementTop(stop.element),
   });
-}
-
-function getStopDistanceFromViewport(stop: SceneStop): number {
-  const rect = getTrackingElement(stop.element).getBoundingClientRect();
-
-  if (stop.element.classList.contains("s7")) {
-    return Math.abs(rect.top);
-  }
-
-  const viewportCenter = window.innerHeight / 2;
-
-  return Math.abs(rect.top + rect.height / 2 - viewportCenter);
 }
 
 export function setupGuidedNavigation(
@@ -141,19 +134,22 @@ export function setupGuidedNavigation(
       return;
     }
 
-    let closestIndex = 0;
+    const scrollTop = getScrollTop();
+    let targetStop: SceneStop | undefined;
+    let targetTop = 0;
     let closestDistance = Number.POSITIVE_INFINITY;
 
     stops.forEach((stop) => {
-      const distance = getStopDistanceFromViewport(stop);
+      getStopRestingPositions(stop).forEach((top) => {
+        const distance = Math.abs(top - scrollTop);
 
-      if (distance < closestDistance) {
-        closestIndex = stop.index;
-        closestDistance = distance;
-      }
+        if (distance < closestDistance) {
+          targetStop = stop;
+          targetTop = top;
+          closestDistance = distance;
+        }
+      });
     });
-
-    const targetStop = stops[closestIndex];
 
     if (!targetStop) {
       return;
@@ -161,7 +157,7 @@ export function setupGuidedNavigation(
 
     isCorrectingSnap = true;
     activeIndex = targetStop.index;
-    scrollToStop(targetStop, false);
+    scrollToStop(targetStop, false, targetTop);
     correctionTimer = window.setTimeout(() => {
       isCorrectingSnap = false;
       if (!settleIfAligned()) {

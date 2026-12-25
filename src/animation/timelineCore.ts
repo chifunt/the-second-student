@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { animateCharts } from "./chartAnimations";
+import { isStackedLayout } from "./stackedLayout";
 
 // ScrollTrigger may initialize timelines before a scene is reached; disabling
 // immediate render keeps static/reduced-motion content from being hidden early.
@@ -62,8 +63,20 @@ export function sceneTimeline(
   return timeline;
 }
 
+// The data-focus wash spotlights a chart beside the story. Stacked, that
+// chart usually sits a screen or more below the fold, so the wash would only
+// dim what the reader can see; stacked layouts skip the hold entirely.
+function holdsDataFocus(container: HTMLElement): boolean {
+  return Boolean(container.dataset.dataFocus) && !isStackedLayout();
+}
+
 export function sceneContentPosition(container: HTMLElement, offset = 0): number {
-  return (container.dataset.dataFocus ? DATA_FOCUS_CONTENT_START : 0) + offset;
+  return (holdsDataFocus(container) ? DATA_FOCUS_CONTENT_START : 0) + offset;
+}
+
+function releaseDataFocus(container: HTMLElement): void {
+  container.classList.remove("data-focus-active", "data-focus-prearmed");
+  container.classList.add("data-focus-released");
 }
 
 export function playDataFocus(
@@ -75,6 +88,11 @@ export function playDataFocus(
   const wash = container.querySelector<HTMLElement>(".data-focus-wash");
 
   if (!target || !wash) {
+    return;
+  }
+
+  if (!holdsDataFocus(container)) {
+    timeline.add(() => releaseDataFocus(container), position);
     return;
   }
 
@@ -113,10 +131,7 @@ export function playDataFocus(
     {
       autoAlpha: 0,
       duration: DATA_FOCUS_RELEASE_SECONDS,
-      onComplete: () => {
-        container.classList.remove("data-focus-active", "data-focus-prearmed");
-        container.classList.add("data-focus-released");
-      },
+      onComplete: () => releaseDataFocus(container),
     },
     position + DATA_FOCUS_HOLD_SECONDS,
   );

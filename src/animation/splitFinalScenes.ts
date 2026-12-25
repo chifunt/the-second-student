@@ -1,7 +1,27 @@
+import gsap from "gsap";
 import { addProgressiveChat } from "./progressiveChat";
+import { trackCleanup } from "./runtimeEffects";
+import { SIDE_BY_SIDE_LAYOUT_QUERY, STACKED_LAYOUT_QUERY } from "./stackedLayout";
 import { playDataFocus, sceneContentPosition, sceneTimeline } from "./timelineCore";
 
-export function animateSplitExperienceScene(container: HTMLElement) {
+export function animateSplitExperienceScene(container: HTMLElement): void {
+  // gsap.matchMedia rebuilds the scrub when the layout crosses the stacked
+  // breakpoint, reverting pin spacers and inline styles from the old layout.
+  const media = gsap.matchMedia();
+
+  media.add(SIDE_BY_SIDE_LAYOUT_QUERY, () => {
+    buildSplitExperienceTimeline(container, false);
+  });
+  media.add(STACKED_LAYOUT_QUERY, () => {
+    buildSplitExperienceTimeline(container, true);
+  });
+  trackCleanup(() => media.revert());
+}
+
+function buildSplitExperienceTimeline(
+  container: HTMLElement,
+  stacked: boolean,
+): gsap.core.Timeline {
   const updateCompletion = (progress: number): void => {
     const isComplete = progress >= 0.98;
     container.classList.toggle("split-experience-complete", isComplete);
@@ -16,13 +36,17 @@ export function animateSplitExperienceScene(container: HTMLElement) {
       parent.classList.add("split-experience-pin-spacer");
     }
   };
+  // Side by side, the scene pins and scrubs in place. Stacked, the two
+  // perspectives sit below the chart, so the same sequence scrubs while the
+  // reader scrolls through the scene; a pin would hide everything below the
+  // first screen.
   const timeline = sceneTimeline(container, {
-    end: "+=220%",
+    end: stacked ? "bottom bottom" : "+=220%",
     onLeave: () => updateCompletion(1),
     onUpdate: (self) => updateCompletion(self.progress),
-    pin: true,
+    pin: !stacked,
     scrub: 0.8,
-    start: "top top",
+    start: stacked ? "top 60%" : "top top",
   });
 
   markPinSpacer();
@@ -114,7 +138,9 @@ export function animateSplitExperienceScene(container: HTMLElement) {
       2.35,
     )
     .to(
-      container.querySelector(".split-final-caption"),
+      // Stacked, the caption sits under the chart near the top of the scene,
+      // so it stays visible instead of revealing after it has scrolled away.
+      stacked ? [] : container.querySelector(".split-final-caption"),
       {
         autoAlpha: 1,
         duration: 0.45,

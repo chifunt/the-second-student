@@ -2,16 +2,17 @@ import { animateFinalPaywallScene } from "../animation/sceneTransitions";
 import { renderEvidenceAttributes } from "../charts/chartUtils";
 import { copy } from "../data/copy";
 import { evidence } from "../data/evidence";
+import { stats } from "../data/surveyStats";
 import { renderAppLogo } from "../ui/windowChrome";
 import { createVisualScene } from "./createScene";
 
 const recapCards = [
-  ["adoption", "95", "use AI in at least one way"],
-  ["assessment", "94", "use GenAI for assessed work"],
-  ["better", "49", "say AI made experience better"],
-  ["worse", "16", "say AI made experience worse"],
-  ["skills", "68", "say AI skills are essential"],
-  ["support", "48", "feel supported by teaching staff"],
+  ["adoption", stats.adoption.aiUse, "use AI in at least one way"],
+  ["assessment", stats.adoption.genAiAssessment, "use GenAI for assessed work"],
+  ["better", stats.experience.better, "say AI made experience better"],
+  ["worse", stats.experience.worse, "say AI made experience worse"],
+  ["skills", stats.supportGap.essentialSkills, "say AI skills are essential"],
+  ["support", stats.supportGap.staffCareerSupport, "feel supported by teaching staff"],
 ] as const;
 
 export const finalPaywallScene = createVisualScene({

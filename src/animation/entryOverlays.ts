@@ -12,6 +12,10 @@ import { trackCleanup } from "./runtimeEffects";
 const ENTRY_OVERLAY_HOLD_MS = 3000;
 const ENTRY_OVERLAY_TICK_MS = 50;
 const SETTLED_TOLERANCE_PX = 2;
+// A scene taller than the screen may come to rest a little past its top
+// (momentum, or content settling above). The slate still fills most of the
+// screen there, so let its cue run instead of leaving it paused.
+const TALL_SCENE_ENTRY_SLACK = 0.25;
 
 function prearmDataFocus(container: HTMLElement): void {
   const wash = container.querySelector<HTMLElement>(".data-focus-wash");
@@ -47,8 +51,12 @@ function isSceneSettled(container: HTMLElement): boolean {
   }
 
   const rect = getTrackingElement(container).getBoundingClientRect();
+  const isTall = rect.height > window.innerHeight + SETTLED_TOLERANCE_PX;
 
-  return Math.abs(rect.top) <= SETTLED_TOLERANCE_PX;
+  return (
+    Math.abs(rect.top) <= SETTLED_TOLERANCE_PX ||
+    (isTall && rect.top < 0 && rect.top >= -window.innerHeight * TALL_SCENE_ENTRY_SLACK)
+  );
 }
 
 function restartDeferredAnimation(

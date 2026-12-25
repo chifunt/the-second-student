@@ -13,7 +13,11 @@ export function setupTitleOpen(reduceMotion: boolean): void {
   const startsOnTitle =
     !window.location.hash || window.location.hash === `#${titleScene.id}`;
 
-  if (!reduceMotion && startsOnTitle && getScrollTop() < 8) {
+  // Hold the reader on the title until they open the email, but only when the
+  // whole title fits: on short screens the lock would hide its lower half.
+  const titleFits = titleScene.getBoundingClientRect().height <= window.innerHeight + 1;
+
+  if (!reduceMotion && startsOnTitle && titleFits && getScrollTop() < 8) {
     document.body.classList.add("scroll-locked");
   }
 

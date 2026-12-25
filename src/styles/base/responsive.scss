@@ -18,18 +18,46 @@
   }
 }
 
+// Short laptop screens: trim scene padding so most scenes still fit one
+// screen; anything taller grows instead of clipping.
+@media (min-width: 901px) and (max-height: 800px) {
+  .scene {
+    padding-block: 40px;
+  }
+}
+
 @media (max-width: 900px) {
+  // Stacked scenes are often taller than a phone screen. Proximity snapping
+  // lets readers move through a tall scene; guided navigation still settles
+  // short gaps between scenes.
+  html,
+  body {
+    scroll-snap-type: y proximity;
+  }
+
   .scene {
     align-items: center;
-    height: 100svh;
     min-height: 100svh;
     overflow: hidden;
-    padding: 72px 18px 48px;
+    padding: 72px 18px 88px;
     scroll-snap-align: start;
   }
 
   .s7 {
-    scroll-snap-align: none;
+    // The side-by-side light/dark split reads as a stripe once stacked; each
+    // student card already carries its own light or dark workspace.
+    background: linear-gradient(180deg, #d8e0ec 0%, #c8d4e6 100%) !important;
+    scroll-snap-align: start;
+  }
+
+  .scroll-animation-ready .s7 .split-final-caption {
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+
+  .split-experience::before {
+    display: none;
   }
 
   .progress {
@@ -142,6 +170,18 @@
 @media (max-width: 560px) {
   .scene {
     padding-inline: 12px;
+  }
+
+  // Keep the scene label clear of the fixed "About the data" toggle.
+  .chyron {
+    line-height: 1.6;
+    max-width: calc(100% - 172px);
+  }
+
+  .about-toggle {
+    padding: 8px 12px;
+    right: 12px;
+    top: 14px;
   }
 
   .window-titlebar {

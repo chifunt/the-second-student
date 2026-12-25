@@ -9,10 +9,43 @@ export type SceneStop = {
   index: number;
 };
 
+const ALIGNMENT_TOLERANCE_PX = 2;
+
 export function getTrackingElement(element: HTMLElement): HTMLElement {
   const parent = element.parentElement;
 
   return parent?.classList.contains("pin-spacer") ? parent : element;
+}
+
+export function isPinnedScene(element: HTMLElement): boolean {
+  return getTrackingElement(element) !== element;
+}
+
+// A scene taller than the viewport is "settled" anywhere inside it: the reader
+// is reading, not between scenes, so nothing should pull the page elsewhere.
+export function isReadingInsideTallScene(element: HTMLElement): boolean {
+  const rect = getTrackingElement(element).getBoundingClientRect();
+
+  return (
+    rect.height > window.innerHeight + ALIGNMENT_TOLERANCE_PX &&
+    rect.top <= ALIGNMENT_TOLERANCE_PX &&
+    rect.bottom >= window.innerHeight - ALIGNMENT_TOLERANCE_PX
+  );
+}
+
+// Resting scroll positions for a stop: its top, plus its bottom edge when the
+// scene is taller than the viewport, so a reader leaving a tall scene settles
+// at its end instead of being thrown back to its start.
+export function getStopRestingPositions(stop: SceneStop): number[] {
+  const top = getElementTop(stop.element);
+  const height = getTrackingElement(stop.element).getBoundingClientRect().height;
+  const overflow = height - window.innerHeight;
+
+  if (isPinnedScene(stop.element) || overflow <= ALIGNMENT_TOLERANCE_PX) {
+    return [top];
+  }
+
+  return [top, top + overflow];
 }
 
 export function getSceneStops(scenes: readonly SceneConfig[]): SceneStop[] {

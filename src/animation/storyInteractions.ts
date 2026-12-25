@@ -3,11 +3,30 @@ export function setupAboutDrawer(): void {
   const drawer = document.querySelector<HTMLElement>(".about-drawer");
   const close = drawer?.querySelector<HTMLButtonElement>(".close");
 
-  toggle?.addEventListener("click", () => drawer?.classList.toggle("open"));
-  close?.addEventListener("click", () => drawer?.classList.remove("open"));
+  if (!toggle || !drawer) {
+    return;
+  }
+
+  // The closed drawer sits off-screen, so keep it out of the tab order and the
+  // accessibility tree until it is opened.
+  const setOpen = (open: boolean, returnFocus = false): void => {
+    drawer.classList.toggle("open", open);
+    drawer.inert = !open;
+    toggle.setAttribute("aria-expanded", String(open));
+
+    if (open) {
+      close?.focus({ preventScroll: true });
+    } else if (returnFocus) {
+      toggle.focus({ preventScroll: true });
+    }
+  };
+
+  setOpen(false);
+  toggle.addEventListener("click", () => setOpen(!drawer.classList.contains("open")));
+  close?.addEventListener("click", () => setOpen(false, true));
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") {
-      drawer?.classList.remove("open");
+    if (event.key === "Escape" && drawer.classList.contains("open")) {
+      setOpen(false, true);
     }
   });
 }

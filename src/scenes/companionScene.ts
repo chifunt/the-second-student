@@ -3,7 +3,7 @@ import { renderDivergingBar } from "../charts/divergingBar";
 import { renderPictogram } from "../charts/pictogram";
 import { copy } from "../data/copy";
 import { evidence } from "../data/evidence";
-import { stats } from "../data/surveyStats";
+import { stats, surveySource } from "../data/surveyStats";
 import { renderInlineSurveyQuote } from "../ui/surveyQuote";
 import { renderAppLogo } from "../ui/windowChrome";
 import { createVisualScene } from "./createScene";
@@ -71,7 +71,7 @@ export const companionScene = createVisualScene({
                 evidence: evidence.lonelinessImpact,
               },
             )}
-            <div class="small-data"><span>${stats.loneliness.companionshipUse}% use AI for friendship / company / advice</span><span>n = 1,054</span></div>
+            <div class="small-data"><span>${stats.loneliness.companionshipUse}% use AI for friendship / company / advice</span><span>n = ${surveySource.respondents.toLocaleString("en-GB")}</span></div>
           </div>
         </div>
       </div>

@@ -23,6 +23,7 @@ export function renderStoryChrome(scenes: readonly SceneConfig[]): void {
   aboutButton.type = "button";
   aboutButton.className = "about-toggle";
   aboutButton.setAttribute("aria-controls", "about-drawer");
+  aboutButton.setAttribute("aria-expanded", "false");
   aboutButton.textContent = "About the data";
 
   const drawer = document.createElement("aside");
@@ -30,8 +31,9 @@ export function renderStoryChrome(scenes: readonly SceneConfig[]): void {
   drawer.id = "about-drawer";
   drawer.setAttribute("role", "region");
   drawer.setAttribute("aria-label", "About the data");
+  drawer.inert = true;
   drawer.innerHTML = `
-    <button class="close" type="button" aria-label="Close">close x</button>
+    <button class="close" type="button" aria-label="Close about the data">close x</button>
     <h3>About the data</h3>
     <p>This story uses the HEPI / Kortext <em>${escapeHtml(
       surveySource.title,

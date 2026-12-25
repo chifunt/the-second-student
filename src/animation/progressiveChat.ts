@@ -1,4 +1,5 @@
 import { schedule } from "./runtimeEffects";
+import { isStackedLayout } from "./stackedLayout";
 
 const STREAM_SELECTOR =
   ".chat-stream, .studio-stream, .dep-stream, .phone-stream, .reflect-body";
@@ -86,9 +87,16 @@ function typeMessage(message: HTMLElement, duration: number): void {
   const originalHtml = getOriginalHtml(message);
 
   message.innerHTML = originalHtml;
+  // Stacked layouts reserve each hidden message's space (see _chat.scss); hold
+  // the full height while typing so the page below does not shift.
+  const reservedHeight = isStackedLayout() ? message.offsetHeight : 0;
   const entries = collectTextEntries(message);
   const totalLength = entries.reduce((sum, entry) => sum + entry.text.length, 0);
   const tickCount = Math.max(1, Math.ceil(duration / TICK_MS));
+
+  if (reservedHeight) {
+    message.style.minHeight = `${reservedHeight}px`;
+  }
 
   message.hidden = false;
   message.classList.add("is-typing");
@@ -102,6 +110,7 @@ function typeMessage(message: HTMLElement, duration: number): void {
   schedule(() => {
     message.innerHTML = originalHtml;
     message.classList.remove("is-typing");
+    message.style.removeProperty("min-height");
   }, duration);
 }
 
@@ -121,6 +130,15 @@ function playTypingIndicator(message: HTMLElement, startMs: number): void {
 
   schedule(() => {
     indicator = createTypingBubble(message);
+
+    if (isStackedLayout() && message.hidden) {
+      // Draw the indicator inside the message's reserved slot instead of
+      // inserting a new row that would push the rest of the page down.
+      indicator.classList.add("chat-typing-bubble--reserved");
+      message.prepend(indicator);
+      return;
+    }
+
     message.before(indicator);
   }, startMs);
   schedule(() => {
@@ -136,6 +154,7 @@ export function setupProgressiveChats(reduceMotion: boolean): void {
       message.dataset.chatMessage = "true";
       message.innerHTML = getOriginalHtml(message);
       message.classList.remove("is-typing");
+      message.style.removeProperty("min-height");
       message.hidden = !reduceMotion;
     });
   });

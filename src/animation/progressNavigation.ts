@@ -12,8 +12,16 @@ export function setupProgressDots(
   );
 
   function activate(index: number): void {
-    dots.forEach((dot) => dot.classList.remove("active"));
-    dots[index]?.classList.add("active");
+    dots.forEach((dot, dotIndex) => {
+      const isActive = dotIndex === index;
+
+      dot.classList.toggle("active", isActive);
+      if (isActive) {
+        dot.setAttribute("aria-current", "step");
+      } else {
+        dot.removeAttribute("aria-current");
+      }
+    });
     progress?.classList.toggle("is-visible", index > 0);
   }
 

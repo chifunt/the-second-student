@@ -8,8 +8,9 @@ function getSplitTrigger(splitScene: HTMLElement | undefined): ScrollTrigger | u
     return undefined;
   }
 
+  // The split scrub is pinned side by side and unpinned when stacked.
   return ScrollTrigger.getAll().find(
-    (trigger) => trigger.trigger === splitScene && Boolean(trigger.vars.pin),
+    (trigger) => trigger.trigger === splitScene && Boolean(trigger.vars.scrub),
   );
 }
 

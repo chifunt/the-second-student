@@ -72,7 +72,7 @@ export const evidence = {
     },
   },
   supportGap: {
-    source: "Workbook Tables 28, 29, 30, and 32",
+    source: "Workbook Tables 28, 29, 31, and 32",
     question:
       "Selected institutional-support statements about AI skills, staff support, and provided AI tools.",
     base: allRespondents,

@@ -5,7 +5,10 @@
     rgba(7, 17, 31, 0.94);
   color: var(--off-white);
   display: flex;
-  inset: 0;
+  // Cover the first screen only; a scene taller than the viewport keeps the
+  // slate centred where the reader actually lands.
+  height: min(100%, 100lvh);
+  inset: 0 0 auto;
   justify-content: center;
   opacity: 1;
   padding: 32px;
@@ -287,8 +290,15 @@
     max-width: 12ch;
   }
 
+  // Stacked layouts skip the data-focus hold (see timelineCore.ts), matching
+  // the reduced-motion treatment below.
   .data-focus-wash {
-    inset: 0;
+    display: none;
+  }
+
+  .scene[data-data-focus] [data-focus-target] {
+    box-shadow: none;
+    z-index: auto;
   }
 }
 

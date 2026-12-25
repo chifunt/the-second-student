@@ -119,6 +119,28 @@
   display: none !important;
 }
 
+// Stacked scenes grow with their content, so a chat that adds rows while it
+// plays would push every later scene down (WebKit has no scroll anchoring).
+// Reserve each message's space and reveal it in place instead.
+@media (max-width: 900px) {
+  .progressive-chat [data-chat-message] {
+    position: relative;
+  }
+
+  .progressive-chat [data-chat-message][hidden] {
+    display: block !important;
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .chat-typing-bubble--reserved {
+    left: 0;
+    position: absolute;
+    top: 0;
+    visibility: visible;
+  }
+}
+
 [data-chat-message].is-typing {
   overflow: hidden;
 }
@@ -230,6 +252,17 @@
   border-radius: 14px;
   justify-content: space-between;
   margin: 0 24px 22px;
+}
+
+// The fake-typed prompt stays on one line so the composer height is stable
+// while the prompt types and clears.
+.chat-input .placeholder {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chat-input--light {

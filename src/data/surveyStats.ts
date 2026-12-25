@@ -13,10 +13,14 @@ export type SurveySource = {
   year: number;
   url: string;
   fieldwork: string;
+  respondents: number;
   sample: string;
   workbook: string;
   marginOfError: string;
 };
+
+// Weighted total base for every table used in the story (workbook "Total").
+const respondents = 1054;
 
 export const surveySource: SurveySource = {
   title: "Student Generative Artificial Intelligence Survey 2026",
@@ -25,7 +29,8 @@ export const surveySource: SurveySource = {
   year: 2026,
   url: "https://www.hepi.ac.uk/reports/student-generative-ai-survey-2026/",
   fieldwork: "December 2025",
-  sample: "1,054 full-time UK undergraduates",
+  respondents,
+  sample: `${respondents.toLocaleString("en-GB")} full-time UK undergraduates`,
   workbook: "Third-version-of-2026-weighted-data.xlsx",
   marginOfError: "Approximately +/-3 percentage points",
 };
@@ -170,15 +175,6 @@ export const stats = {
     noImpact: 59,
     moreLonely: 20,
   },
-
-  finalRecap: [
-    { label: "Use AI", value: 95 },
-    { label: "Use GenAI for assessed work", value: 94 },
-    { label: "Better experience", value: 49 },
-    { label: "Worse experience", value: 16 },
-    { label: "AI skills essential", value: 68 },
-    { label: "Feel supported", value: 48 },
-  ],
 } as const;
 
 export const sourceNotes = {
@@ -186,10 +182,10 @@ export const sourceNotes = {
   assessmentUses: "Workbook Table 18, Q2a.",
   motivations: "Workbook Table 33.",
   barriers: "Workbook Table 34.",
-  supportGap: "Workbook Tables 28, 29, 30, 31, and 32.",
+  supportGap: "Workbook Tables 28, 29, 31, and 32.",
   experience: "Workbook Table 37.",
   sourceBalance: "Workbook Table 38.",
-  loneliness: "Workbook Tables 34 and 35.",
+  loneliness: "Workbook Tables 17 and 36.",
   quotes:
     "The workbook contains weighted aggregate tables; survey quote cards use short excerpts from HEPI Report 199 open-text responses, with no respondent identified.",
 } as const;

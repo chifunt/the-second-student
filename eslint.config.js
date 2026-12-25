@@ -27,5 +27,12 @@ export default tseslint.config(
       globals: globals.node,
     },
   },
+  {
+    // Tests run in Node; Playwright `evaluate` callbacks run in the page.
+    files: ["tests/**/*.mjs"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
   prettier,
 );

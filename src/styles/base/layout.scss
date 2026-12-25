@@ -8,14 +8,13 @@ html {
   font-family: var(--font-sans);
   line-height: 1.5;
   overflow-x: hidden;
-  scroll-behavior: smooth;
+  // No CSS smooth scrolling: ScrollTrigger.refresh() measures by calling
+  // scrollTo(0) and restoring the position. With `scroll-behavior: smooth`
+  // those calls animate, and the reader can be sent back to the title.
+  // Programmatic navigation requests smooth scrolling explicitly instead.
   scroll-snap-type: y mandatory;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
-}
-
-html.scroll-animation-ready {
-  scroll-behavior: smooth;
 }
 
 body {
@@ -77,10 +76,11 @@ button {
   min-height: 100svh;
 }
 
+// Scenes fill at least one screen and grow when their content is taller, so
+// short laptop and phone viewports never clip story content or charts.
 .scene {
   align-items: center;
   display: flex;
-  height: 100svh;
   isolation: isolate;
   justify-content: center;
   min-height: 100svh;
